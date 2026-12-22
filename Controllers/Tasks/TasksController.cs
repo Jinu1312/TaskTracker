@@ -5,6 +5,8 @@ using TaskTracker.Services;
 
 namespace TaskTracker.Controllers
 {
+    [ApiController]
+    [Route("api/[controller]")]
     public class TasksController(TaskService service) : ControllerBase
     {
         [HttpPost]
