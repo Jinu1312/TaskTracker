@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using TaskTracker.Data;
+using TaskTracker.Services;
 using TaskTracker.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +9,15 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.Configure<MongoDbSettings>(builder.Configuration.GetSection("MongoDb"));
 builder.Services.AddSingleton<MongoDbContext>();
+
+
+#region Controller Registration 
+
+builder.Services.AddScoped<TaskService>();
+
+#endregion
+
+
 
 builder.Services.AddControllers().AddJsonOptions(options =>
 {

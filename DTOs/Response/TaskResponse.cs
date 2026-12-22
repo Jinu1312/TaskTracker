@@ -1,0 +1,14 @@
+using TaskTracker.Models;
+
+namespace TaskTracker.DTOs.Response;
+
+public record TaskResponse(
+    string Id,
+    string Description,
+    TaskState Status,
+    DateTime CreatedAt,
+    DateTime UpdatedAt)
+{
+    public static TaskResponse From(TaskItem task) =>
+        new(task.Id!, task.Description, task.Status, task.CreatedAt, task.UpdatedAt);
+}
