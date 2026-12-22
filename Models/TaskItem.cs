@@ -1,0 +1,19 @@
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+
+namespace TaskTracker.Models;
+
+public class TaskItem
+{
+    [BsonId]
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string? Id { get; set; }
+
+    public string Description { get; set; } = string.Empty;
+
+    [BsonRepresentation(BsonType.String)]
+    public TaskState Status { get; set; } = TaskState.Todo;
+
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
