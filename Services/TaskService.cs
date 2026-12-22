@@ -79,5 +79,33 @@ namespace TaskTracker.Services
             var task = await context.Tasks.FindOneAndUpdateAsync<TaskItem>(t => t.Id == id, update, options, ct);
             return task is null ? null : TaskResponse.From(task);
         }
+
+        public async Task<bool> DeleteAsync(string id, CancellationToken cancellationToken)
+        {
+            if (!ObjectId.TryParse(id, out _))
+            {
+                return false;
+            }
+
+            var result = await context.Tasks.DeleteOneAsync(t => t.Id == id, cancellationToken);
+            return result.DeletedCount > 0;
+        }
+
+        public async Task<TaskResponse?> UpdateStatusAsync(string id, TaskState status, CancellationToken cancellationToken)
+        {
+            if (!ObjectId.TryParse(id, out _)) return null;
+
+            var update = Builders<TaskItem>.Update
+                .Set(t => t.Status, status)
+                .Set(t => t.UpdatedAt, DateTime.UtcNow);
+
+            var options = new FindOneAndUpdateOptions<TaskItem>
+            {
+                ReturnDocument = ReturnDocument.After
+            };
+
+            var task = await context.Tasks.FindOneAndUpdateAsync<TaskItem>(t => t.Id == id, update, options, cancellationToken);
+            return task is null ? null : TaskResponse.From(task);
+        }
     }
 }

@@ -38,6 +38,20 @@ namespace TaskTracker.Controllers
             var task = await service.UpdateAsync(id, request, ct);
             return task is null ? NotFound() : Ok(task);
         }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> Delete(string id, CancellationToken ct)
+        {
+            var deleted = await service.DeleteAsync(id, ct);
+            return deleted ? Ok() : NotFound();
+        }
+
+        [HttpPatch("{id}/status")]
+        public async Task<ActionResult<TaskResponse>> UpdateStatus(string id, UpdateStatusRequest request, CancellationToken ct)
+        {
+            var task = await service.UpdateStatusAsync(id, request.Status!.Value, ct);
+            return task is null ? NotFound() : Ok(task);
+        }
     }
 }
 
