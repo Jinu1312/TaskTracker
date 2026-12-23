@@ -17,7 +17,7 @@ namespace TaskTracker.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<TaskResponse>>> GetAll([FromQuery] string status, CancellationToken cancellationToken)
+        public async Task<ActionResult<List<TaskResponse>>> GetAll([FromQuery] string? status, CancellationToken cancellationToken)
         {
             var tasks = await service.GetAllAsync(status, cancellationToken);
             return tasks is null
