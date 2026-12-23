@@ -52,6 +52,25 @@ namespace TaskTracker.Controllers
             var task = await service.UpdateStatusAsync(id, request.Status!.Value, ct);
             return task is null ? NotFound() : Ok(task);
         }
+
+        [HttpGet("cursor")]
+        public async Task<ActionResult<CursorPaginatedResponse<TaskResponse>>> GetAllByCursor(
+            [FromQuery] string? cursor = null,
+            [FromQuery] int pageSize = 10,
+            CancellationToken cancellationToken = default)
+        {
+            if (pageSize is < 1 or > 100)
+            {
+                return BadRequest(new { message = "pageSize must be between 1 and 100." });
+            }
+
+            var result = await service.GetAllByCursorAsync(cursor, pageSize, cancellationToken);
+            if (result is null)
+            {
+                return BadRequest(new { message = "Invalid cursor." });
+            }
+
+            return Ok(result);
+        }
     }
 }
-
