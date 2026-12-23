@@ -11,6 +11,7 @@ public class MongoDbContext
     private readonly IMongoDatabase _database;
 
     public IMongoCollection<TaskItem> Tasks { get; }
+    public IMongoCollection<User> Users { get; }
 
     public MongoDbContext(IOptions<MongoDbSettings> options)
     {
@@ -18,6 +19,10 @@ public class MongoDbContext
         var mongoClient = new MongoClient(settings.ConnectionString);
         _database = mongoClient.GetDatabase(settings.DatabaseName);
         Tasks = _database.GetCollection<TaskItem>(settings.TasksCollection);
+        Users = _database.GetCollection<User>(settings.UsersCollection);
+        Users.Indexes.CreateOne(new CreateIndexModel<User>(
+    Builders<User>.IndexKeys.Ascending(u => u.Email),
+    new CreateIndexOptions { Unique = true }));
     }
 
     public Task PingAsync(CancellationToken ct) =>

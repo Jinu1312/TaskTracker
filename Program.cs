@@ -15,6 +15,7 @@ builder.Services.AddSingleton<MongoDbContext>();
 #region Service Registration 
 
 builder.Services.AddScoped<TaskService>();
+builder.Services.AddScoped<AuthService>();
 
 #endregion
 
