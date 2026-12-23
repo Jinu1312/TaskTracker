@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskTracker.DTOs.Request;
 using TaskTracker.Services;
@@ -20,4 +21,22 @@ public class AuthController(AuthService service) : ControllerBase
 
         return Ok(new { message = "User registered successfully." });
     }
+
+    [HttpPost("login")]
+    public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var token = await service.LoginAsync(request, ct);
+        if (token is null)
+            return Unauthorized(new { message = "Invalid email or password." });
+
+        return Ok(new { token });
+    }
+
+    [Authorize]
+    [HttpGet("me")]
+    public IActionResult Me() =>
+    Ok(new { id = User.FindFirst("sub")?.Value, email = User.FindFirst("email")?.Value });
 }
