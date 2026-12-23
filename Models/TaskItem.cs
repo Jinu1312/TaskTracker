@@ -9,6 +9,9 @@ public class TaskItem
     [BsonRepresentation(BsonType.ObjectId)]
     public string? Id { get; set; }
 
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string OwnerId { get; set; } = string.Empty;
+
     public string Description { get; set; } = string.Empty;
 
     [BsonRepresentation(BsonType.String)]
