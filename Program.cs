@@ -1,9 +1,6 @@
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
 using TaskTracker.Data;
 using TaskTracker.Middleware;
 using TaskTracker.Services;
@@ -19,13 +16,8 @@ builder.Services.AddSingleton<MongoDbContext>();
 #region Service Registration 
 
 builder.Services.AddScoped<TaskService>();
-builder.Services.AddScoped<AuthService>();
 
 #endregion
-
-var jwtSection = builder.Configuration.GetSection("Jwt");
-builder.Services.Configure<JwtSettings>(jwtSection);
-var jwt = jwtSection.Get<JwtSettings>()!;
 
 
 builder.Services.AddControllers().AddJsonOptions(options =>
@@ -38,28 +30,10 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
     {
-        o.MapInboundClaims = false; // keep the claim name "sub"
-        o.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidIssuer = jwt.Issuer,
-            ValidAudience = jwt.Audience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key))
-        };
+        o.Authority = $"https://{builder.Configuration["Auth0:Domain"]}/";
+        o.Audience = builder.Configuration["Auth0:Audience"];
+        o.MapInboundClaims = false;
     });
-
-builder.Services.AddRateLimiter(options =>
-{
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-
-    options.AddPolicy("login", context =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = 5,
-                Window = TimeSpan.FromMinutes(1)
-            }));
-});
 
 builder.Services.AddAuthorization();
 
@@ -82,8 +56,6 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseExceptionHandler();
-
-app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();
