@@ -15,6 +15,8 @@ public class MongoDbContext
     public MongoDbContext(IOptions<MongoDbSettings> options)
     {
         var settings = options.Value;
+        var url = new MongoUrl(settings.ConnectionString);
+        Console.WriteLine($"Mongo host: {url.Server.Host}");
         var mongoClient = new MongoClient(settings.ConnectionString);
         _database = mongoClient.GetDatabase(settings.DatabaseName);
         Tasks = _database.GetCollection<TaskItem>(settings.TasksCollection);
