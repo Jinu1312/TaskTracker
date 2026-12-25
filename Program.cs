@@ -44,6 +44,12 @@ builder.Services.AddOpenApi();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
+// Render provides PORT; locally it isn't set, so launchSettings is used
+var port = Environment.GetEnvironmentVariable("PORT") ?? builder.Configuration["PORT"];
+if (!string.IsNullOrEmpty(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
 
 var app = builder.Build();
 
