@@ -13,7 +13,7 @@ builder.Services.Configure<MongoDbSettings>(builder.Configuration.GetSection("Mo
 builder.Services.AddSingleton<MongoDbContext>();
 
 
-#region Service Registration 
+#region Service Registration
 
 builder.Services.AddScoped<TaskService>();
 
@@ -36,6 +36,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 builder.Services.AddAuthorization();
+
+var origins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -63,6 +67,7 @@ app.UseHttpsRedirection();
 
 app.UseExceptionHandler();
 
+app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 
