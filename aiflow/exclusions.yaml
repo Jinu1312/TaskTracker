@@ -1,0 +1,15 @@
+# Everything this project switches off, in one place (aiflow decision 0050).
+# A locked standard, such as org/security, can never be switched off.
+version: 1
+
+# Whole sets, or single standards as <set>/<id>, each with the reason shown to every role.
+disable: []
+#  - id: org/common/structured-logging
+#    reason: The platform fixes the log format.
+
+# Catalogued packages not to offer again. It switches nothing off — that is `disable`.
+decline: []
+
+# merge: the org's unlocked standards apply too. replace: only aiflow's base, locked sets,
+# the sets this project requires, and its own — and `reason` says why.
+orgMode: merge
