@@ -11,9 +11,10 @@ import { TaskItem } from './TaskItem'
 interface Props {
   tasks: Task[]
   onStatusChange: (id: string, status: TaskStatus) => void
+  onDelete: (id: string) => void
 }
 
-export function TaskList({ tasks, onStatusChange }: Props) {
+export function TaskList({ tasks, onStatusChange, onDelete }: Props) {
   const [filter, setFilter] = useState<TaskFilter>('all')
   const visibleTasks = tasks.filter((task) => filter === 'all' || task.status === filter)
 
@@ -39,7 +40,12 @@ export function TaskList({ tasks, onStatusChange }: Props) {
       ) : (
         <ul>
           {visibleTasks.map((task) => (
-            <TaskItem key={task.id} task={task} onStatusChange={onStatusChange} />
+            <TaskItem
+              key={task.id}
+              task={task}
+              onStatusChange={onStatusChange}
+              onDelete={onDelete}
+            />
           ))}
         </ul>
       )}
