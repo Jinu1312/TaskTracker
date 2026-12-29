@@ -1,20 +1,15 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace TaskTracker.Tests;
 
-public class TasksApiTests : IClassFixture<WebApplicationFactory<Program>>
+public class TasksApiTests : IClassFixture<ApiFactory>
 {
     private readonly HttpClient _client;
 
-    public TasksApiTests(WebApplicationFactory<Program> factory)
+    public TasksApiTests(ApiFactory factory)
     {
-        // Separate database, so tests don't touch your real tasks
-        _client = factory
-            .WithWebHostBuilder(b => b.UseSetting("MongoDb:DatabaseName", "TaskTrackerTestDb"))
-            .CreateClient();
+        _client = factory.CreateClientFor("create-task-user");
     }
 
     [Fact]

@@ -1,8 +1,0 @@
-{
-  "name": "aiflow-standards",
-  "private": true,
-  "description": "This project's aiflow standards packages. Declared here, never in the application's own build.",
-  "devDependencies": {
-    "@1rivets/aiflow-standards-react": "latest"
-  }
-}

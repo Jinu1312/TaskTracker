@@ -1,36 +1,37 @@
 # TaskManager
 
-TaskManager is a full-stack task tracking application with an ASP.NET Core backend, a React/TypeScript web client, and integration tests.
+TaskManager is a full-stack task tracking application with an ASP.NET Core Web API, a React and TypeScript frontend, and API integration tests.
 
-## Repository layout
+## Repository structure
 
-- `TaskTracker/` - ASP.NET Core backend and MongoDB integration
-- `task-web/` - React, TypeScript, and Vite web application
-- `TaskTracker.Tests/` - xUnit API integration tests
-- `TaskTracker.worktrees/` - additional backend workspace snapshot
-- `docs/`, `aiflow/`, and `.aiflow/` - project documentation and configuration
+```text
+TasksManager/
+├── TaskTracker/       # ASP.NET Core Web API
+├── TaskTracker.Tests/ # xUnit integration tests
+├── task-web/          # React + TypeScript + Vite frontend
+└── README.md
+```
 
 ## Prerequisites
 
 - .NET 10 SDK
-- MongoDB
 - Node.js and npm
+- MongoDB
 
-## Backend
+## Backend API
 
 From the repository root:
 
 ```bash
-cd TaskTracker
-dotnet restore
-dotnet run --launch-profile http
+dotnet restore TaskTracker/TaskTracker.csproj
+dotnet run --project TaskTracker/TaskTracker.csproj --launch-profile http
 ```
 
 The default HTTP profile is available at `http://localhost:5283`.
 
-Configure MongoDB and Auth0 in `TaskTracker/appsettings.json` or environment-specific configuration. Do not commit secrets or local environment files.
+Configure MongoDB and authentication settings using the appropriate application configuration or environment variables. Do not commit secrets.
 
-## Web application
+## Frontend
 
 From the repository root:
 
@@ -40,7 +41,7 @@ npm install
 npm run dev
 ```
 
-Create `task-web/.env.local` from the required local configuration if Auth0 settings are not provided another way:
+Create `task-web/.env.local` for local Auth0 configuration if required:
 
 ```text
 VITE_AUTH0_DOMAIN=your-auth0-domain
@@ -58,12 +59,12 @@ npm run preview
 
 ## Tests
 
-Run the backend test project from the repository root:
+Run all backend tests through the solution:
 
 ```bash
-dotnet test TaskTracker.Tests/TaskTracker.Tests.csproj
+dotnet test TaskTracker/TaskTracker.sln
 ```
 
 ## Security
 
-Never commit database credentials, Auth0 secrets, access tokens, or local `.env` files. Build outputs and dependencies are excluded through `.gitignore`.
+Never commit database credentials, authentication secrets, access tokens, or local `.env` files. Build outputs and dependencies are excluded through `.gitignore`.

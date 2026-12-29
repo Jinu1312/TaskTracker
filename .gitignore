@@ -14,3 +14,18 @@
 
 **/bin/
 **/obj/
+
+# Node.js
+**/node_modules/
+**/dist/
+**/dist-ssr/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# IDE and operating system files
+.DS_Store
+.vscode/
+.idea/
