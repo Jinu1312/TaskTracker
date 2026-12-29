@@ -1,6 +1,19 @@
 import { useCallback } from 'react'
 import { useAuth0 } from '@auth0/auth0-react'
 
+const UNREACHABLE = "Can't reach the server. Check your connection and try again."
+
+async function errorMessage(response: Response) {
+  const fallback = `Request failed (${response.status})`
+  try {
+    const problem = (await response.json()) as { detail?: string; message?: string; title?: string }
+    return problem.detail ?? problem.message ?? problem.title ?? fallback
+  } catch {
+    // Not every error has a JSON body, for example one sent by a proxy.
+    return fallback
+  }
+}
+
 export function useApi() {
   const { getAccessTokenSilently } = useAuth0()
 
@@ -14,9 +27,11 @@ export function useApi() {
           ...(body ? { 'Content-Type': 'application/json' } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,
+      }).catch(() => {
+        throw new Error(UNREACHABLE)
       })
 
-      if (!response.ok) throw new Error(`Request failed (${response.status})`)
+      if (!response.ok) throw new Error(await errorMessage(response))
 
       const text = await response.text()
       return (text ? JSON.parse(text) : undefined) as T

@@ -1,0 +1,56 @@
+.toasts {
+  position: fixed;
+  inset: auto 0 24px;
+  width: min(420px, calc(100vw - 32px));
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.toasts:popover-open {
+  display: grid;
+  gap: 10px;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+  animation: toast-in 220ms ease-out;
+}
+
+.toast svg {
+  flex-shrink: 0;
+}
+
+.toast-success svg {
+  color: var(--done-text);
+}
+
+.toast-error svg {
+  color: var(--danger-text);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* On phones the bottom of the screen holds the add button and the drawer's Save button. */
+@media (max-width: 719px) {
+  .toasts {
+    inset: 16px 0 auto;
+  }
+}

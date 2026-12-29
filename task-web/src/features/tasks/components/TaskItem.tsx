@@ -1,24 +1,95 @@
+import { Lock, Pencil, Trash2 } from 'lucide-react'
+import { useRef, useState, type CSSProperties } from 'react'
+import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import type { Task, TaskStatus } from '../types'
+import { CONFIRM_DONE, STATUS_LOCKED, TASK_STATUS_OPTIONS } from '../utility/constants/task-status.constants'
+import { StatusBadge } from './StatusBadge'
+
+const LAST_STAGGERED_CARD = 8
 
 interface Props {
   task: Task
-  onStatusChange: (id: string, status: TaskStatus) => void
-  onDelete: (id: string) => void
+  index: number
+  onStatusChange: (id: string, status: TaskStatus) => Promise<void>
+  onEdit: (task: Task) => void
+  onDelete: (id: string) => Promise<void>
 }
 
-export function TaskItem({ task, onStatusChange, onDelete }: Props) {
+export function TaskItem({ task, index, onStatusChange, onEdit, onDelete }: Props) {
+  const [confirmingDone, setConfirmingDone] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const requestRunning = useRef(false)
+  const isLocked = task.status === 'done'
+  const lockNoteId = `task-lock-${task.id}`
+
+  // One request at a time per task. The controls stay enabled so they keep keyboard focus.
+  async function run(action: () => Promise<void>) {
+    if (requestRunning.current) return
+    requestRunning.current = true
+    setBusy(true)
+    try {
+      await action()
+    } finally {
+      requestRunning.current = false
+      setBusy(false)
+    }
+  }
+
+  function handleStatusChange(status: TaskStatus) {
+    if (status === 'done') setConfirmingDone(true)
+    else run(() => onStatusChange(task.id, status))
+  }
+
   return (
-    <li className="task">
-      <span>{task.description}</span>
-      <select
-        value={task.status}
-        onChange={(event) => onStatusChange(task.id, event.target.value as TaskStatus)}
-      >
-        <option value="todo">To do</option>
-        <option value="in-progress">In progress</option>
-        <option value="done">Done</option>
-      </select>
-      <button onClick={() => onDelete(task.id)}>Delete</button>
+    <li
+      className="card task"
+      aria-busy={busy}
+      style={{ '--stagger': Math.min(index, LAST_STAGGERED_CARD) } as CSSProperties}
+    >
+      <div className="task-main">
+        <p className="task-description">{task.description}</p>
+        <StatusBadge status={task.status} />
+      </div>
+      <div className="task-actions">
+        <select
+          aria-label={`Status of ${task.description}`}
+          aria-describedby={isLocked ? lockNoteId : undefined}
+          value={task.status}
+          disabled={isLocked}
+          onChange={(event) => handleStatusChange(event.target.value as TaskStatus)}
+        >
+          {TASK_STATUS_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <button className="button-icon" aria-label={`Edit ${task.description}`} onClick={() => onEdit(task)}>
+          <Pencil size={18} />
+        </button>
+        <button
+          className="button-icon button-icon-danger"
+          aria-label={`Delete ${task.description}`}
+          onClick={() => run(() => onDelete(task.id))}
+        >
+          <Trash2 size={18} />
+        </button>
+      </div>
+      {isLocked && (
+        <p id={lockNoteId} className="lock-note">
+          <Lock size={14} />
+          {STATUS_LOCKED}
+        </p>
+      )}
+      {confirmingDone && (
+        <ConfirmDialog
+          {...CONFIRM_DONE}
+          onClosed={(confirmed) => {
+            setConfirmingDone(false)
+            if (confirmed) run(() => onStatusChange(task.id, 'done'))
+          }}
+        />
+      )}
     </li>
   )
 }

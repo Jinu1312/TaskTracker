@@ -1,42 +1,48 @@
 import { useEffect, useState } from 'react'
 import { useApi } from '../../../lib/useApi'
-import type { Task, TaskStatus } from '../types'
+import type { Task, TaskInput, TaskStatus } from '../types'
 
 export function useTasks() {
   const request = useApi()
   const [tasks, setTasks] = useState<Task[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  const showError = (error: Error) => setError(error.message)
+  const [loadError, setLoadError] = useState('')
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     request<Task[]>('/api/tasks')
       .then(setTasks)
-      .catch((error: Error) => setError(error.message))
+      .catch((error: Error) => setLoadError(error.message))
       .finally(() => setLoading(false))
-  }, [request])
+  }, [request, attempt])
 
-  function addTask(description: string) {
-    setError('')
-    request<Task>('/api/tasks', 'POST', { description })
-      .then((task) => setTasks((all) => [...all, task]))
-      .catch(showError)
+  function retryLoad() {
+    setLoading(true)
+    setLoadError('')
+    setAttempt((count) => count + 1)
   }
 
-  function changeStatus(id: string, status: TaskStatus) {
-    setError('')
-    request<Task>(`/api/tasks/${id}/status`, 'PATCH', { status })
-      .then((updated) => setTasks((all) => all.map((task) => (task.id === id ? updated : task))))
-      .catch(showError)
+  const replaceTask = (updated: Task) =>
+    setTasks((all) => all.map((task) => (task.id === updated.id ? updated : task)))
+
+  // These reject when the request fails, so the caller can say what went wrong where it happened.
+  async function addTask(input: TaskInput) {
+    const task = await request<Task>('/api/tasks', 'POST', input)
+    setTasks((all) => [...all, task])
   }
 
-  function deleteTask(id: string) {
-    setError('')
-    request(`/api/tasks/${id}`, 'DELETE')
-      .then(() => setTasks((all) => all.filter((task) => task.id !== id)))
-      .catch(showError)
+  async function updateTask(id: string, input: TaskInput) {
+    replaceTask(await request<Task>(`/api/tasks/${id}`, 'PUT', input))
   }
 
-  return { tasks, loading, error, addTask, changeStatus, deleteTask }
+  async function changeStatus(id: string, status: TaskStatus) {
+    replaceTask(await request<Task>(`/api/tasks/${id}/status`, 'PATCH', { status }))
+  }
+
+  async function deleteTask(id: string) {
+    await request(`/api/tasks/${id}`, 'DELETE')
+    setTasks((all) => all.filter((task) => task.id !== id))
+  }
+
+  return { tasks, loading, loadError, retryLoad, addTask, updateTask, changeStatus, deleteTask }
 }

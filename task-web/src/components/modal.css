@@ -1,0 +1,132 @@
+:root:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.modal {
+  padding: 0;
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+  /* Longhand on purpose: the build turns a shorthand without a name into `none`. */
+  animation-duration: 250ms;
+  animation-timing-function: ease-out;
+}
+
+.modal::backdrop {
+  background: rgb(8 12 24 / 55%);
+  animation: fade-in 250ms ease-out;
+}
+
+.modal-closing,
+.modal-closing::backdrop {
+  animation-duration: 200ms;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+
+.modal-closing::backdrop {
+  animation-name: fade-out;
+}
+
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+
+.modal-header h2 {
+  font-size: 1.375rem;
+}
+
+.modal-drawer {
+  inset: 0 0 0 auto;
+  width: min(440px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  overflow-y: auto;
+  animation-name: drawer-in;
+}
+
+.modal-drawer.modal-closing {
+  animation-name: drawer-out;
+}
+
+.modal-drawer .modal-content {
+  min-height: 100%;
+}
+
+.modal-confirm {
+  width: min(400px, calc(100vw - 32px));
+  margin: auto;
+  border-radius: var(--radius-lg);
+  animation-name: dialog-in;
+}
+
+.modal-confirm.modal-closing {
+  animation-name: dialog-out;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+@media (max-width: 479px) {
+  .modal-drawer {
+    width: 100vw;
+  }
+
+  .modal-actions > button {
+    flex: 1;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes drawer-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}

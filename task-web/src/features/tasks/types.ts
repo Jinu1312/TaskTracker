@@ -6,3 +6,5 @@ export interface Task {
     description: string,
     status: TaskStatus,
 }
+
+export type TaskInput = Pick<Task, 'description' | 'status'>

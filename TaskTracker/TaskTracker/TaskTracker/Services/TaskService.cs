@@ -18,7 +18,7 @@ namespace TaskTracker.Services
             {
                 OwnerId = userId,
                 Description = request.Description.Trim(),
-                Status = TaskState.Todo,
+                Status = request.Status,
                 CreatedAt = now,
                 UpdatedAt = now
             };
@@ -64,22 +64,27 @@ namespace TaskTracker.Services
             return task is null ? null : TaskResponse.From(task);
         }
 
-        public async Task<TaskResponse?> UpdateAsync(string userId, string id, UpdateTaskRequest request, CancellationToken cancellationToken)
+        public async Task<TaskUpdateResult> UpdateAsync(string userId, string id, UpdateTaskRequest request, CancellationToken cancellationToken)
         {
             var update = Builders<TaskItem>.Update
                 .Set(t => t.Description, request.Description.Trim())
                 .Set(t => t.UpdatedAt, DateTime.UtcNow);
 
-            return await FindAndUpdateAsync(userId, id, update, cancellationToken);
+            if (request.Status is { } status)
+            {
+                update = update.Set(t => t.Status, status);
+            }
+
+            return await FindAndUpdateAsync(userId, id, update, request.Status, cancellationToken);
         }
 
-        public async Task<TaskResponse?> UpdateStatusAsync(string userId, string id, TaskState status, CancellationToken cancellationToken)
+        public async Task<TaskUpdateResult> UpdateStatusAsync(string userId, string id, TaskState status, CancellationToken cancellationToken)
         {
             var update = Builders<TaskItem>.Update
                 .Set(t => t.Status, status)
                 .Set(t => t.UpdatedAt, DateTime.UtcNow);
 
-            return await FindAndUpdateAsync(userId, id, update, cancellationToken);
+            return await FindAndUpdateAsync(userId, id, update, status, cancellationToken);
         }
 
         public async Task<bool> DeleteAsync(string userId, string id, CancellationToken cancellationToken)
@@ -145,16 +150,24 @@ namespace TaskTracker.Services
         private static FilterDefinition<TaskItem> Owned(string userId, string id) =>
             Builders<TaskItem>.Filter.Where(t => t.Id == id && t.OwnerId == userId);
 
-        private async Task<TaskResponse?> FindAndUpdateAsync(
+        private async Task<TaskUpdateResult> FindAndUpdateAsync(
             string userId,
             string id,
             UpdateDefinition<TaskItem> update,
+            TaskState? newStatus,
             CancellationToken cancellationToken)
         {
             if (!ObjectId.TryParse(id, out _))
             {
-                return null;
+                return TaskUpdateResult.NotFound;
             }
+
+            // The Done lock is part of the write's own filter, so a task completed by
+            // another request a moment earlier still can't be reopened.
+            var reopens = newStatus is not null and not TaskState.Done;
+            var filter = reopens
+                ? Owned(userId, id) & Builders<TaskItem>.Filter.Ne(t => t.Status, TaskState.Done)
+                : Owned(userId, id);
 
             var options = new FindOneAndUpdateOptions<TaskItem>
             {
@@ -162,9 +175,15 @@ namespace TaskTracker.Services
             };
 
             var task = await context.Tasks.FindOneAndUpdateAsync<TaskItem>(
-                Owned(userId, id), update, options, cancellationToken);
+                filter, update, options, cancellationToken);
 
-            return task is null ? null : TaskResponse.From(task);
+            if (task is not null)
+            {
+                return TaskUpdateResult.Updated(TaskResponse.From(task));
+            }
+
+            var isLocked = reopens && await context.Tasks.Find(Owned(userId, id)).AnyAsync(cancellationToken);
+            return isLocked ? TaskUpdateResult.StatusLocked : TaskUpdateResult.NotFound;
         }
 
         private static string EncodeCursor(DateTime createdAt, string? id)

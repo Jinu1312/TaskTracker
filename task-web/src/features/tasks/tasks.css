@@ -1,0 +1,255 @@
+.tasks-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1080px;
+  /* Room to scroll the last card clear of the floating add button. */
+  padding-bottom: 112px;
+}
+
+.tasks-heading {
+  display: grid;
+  gap: 4px;
+}
+
+.task-section,
+.task-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.task-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-list-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.task-list-header h2 {
+  font-size: 1.25rem;
+}
+
+.task-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    opacity 180ms ease;
+}
+
+li.task {
+  animation: card-in 280ms ease-out backwards;
+  animation-delay: calc(var(--stagger) * 45ms);
+}
+
+li.task:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.task[aria-busy='true'] {
+  opacity: 0.65;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.task-main {
+  display: grid;
+  gap: 10px;
+}
+
+.task-description {
+  color: var(--text-strong);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.task-actions select {
+  margin-right: 8px;
+}
+
+.lock-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+}
+
+.task > .lock-note {
+  grid-column: 1 / -1;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  padding: 4px 12px 4px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-badge-todo {
+  background: var(--todo-soft);
+  color: var(--todo-text);
+}
+
+.status-badge-in-progress {
+  background: var(--in-progress-soft);
+  color: var(--in-progress-text);
+}
+
+.status-badge-done {
+  background: var(--done-soft);
+  color: var(--done-text);
+}
+
+.status-field-todo > svg {
+  color: var(--todo-text);
+}
+
+.status-field-in-progress > svg {
+  color: var(--in-progress-text);
+}
+
+.status-field-done > svg {
+  color: var(--done-text);
+}
+
+.status-badge-changed {
+  animation: badge-pop 260ms ease-out;
+}
+
+/* Draws the check mark; 12 is longer than the icon's tick, so it starts fully hidden. */
+.status-badge-done.status-badge-changed path {
+  stroke-dasharray: 12;
+  animation: check-draw 260ms 120ms ease-out backwards;
+}
+
+@keyframes badge-pop {
+  from {
+    opacity: 0.3;
+    transform: scale(0.85);
+  }
+
+  60% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 12;
+  }
+}
+
+.task-list-empty,
+.task-load-error {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 48px 20px;
+  text-align: center;
+}
+
+.task-list-empty p,
+.task-load-error-title {
+  color: var(--text-strong);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.task-load-error > svg {
+  color: var(--danger-text);
+}
+
+.skeleton-title {
+  height: 18px;
+}
+
+.skeleton-badge {
+  width: 96px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+}
+
+.skeleton-actions {
+  width: 200px;
+  height: 44px;
+}
+
+.add-task-button {
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 1;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: var(--shadow-md);
+  animation: add-button-in 220ms ease-out;
+}
+
+.add-task-button:hover {
+  transform: scale(1.06);
+}
+
+.add-task-button:active {
+  transform: scale(0.95);
+}
+
+@keyframes add-button-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@media (max-width: 719px) {
+  .task {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .task-actions select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .skeleton-actions {
+    width: 100%;
+  }
+}

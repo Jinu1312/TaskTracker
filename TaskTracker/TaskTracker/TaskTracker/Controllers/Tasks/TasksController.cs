@@ -37,10 +37,12 @@ namespace TaskTracker.Controllers
         }
 
         [HttpPut("{id}")]
+        [ProducesResponseType<TaskResponse>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<TaskResponse>> Update(string id, UpdateTaskRequest request, CancellationToken ct)
         {
-            var task = await service.UpdateAsync(UserId, id, request, ct);
-            return task is null ? NotFound() : Ok(task);
+            return ToActionResult(await service.UpdateAsync(UserId, id, request, ct));
         }
 
         [HttpDelete("{id}")]
@@ -51,10 +53,12 @@ namespace TaskTracker.Controllers
         }
 
         [HttpPatch("{id}/status")]
+        [ProducesResponseType<TaskResponse>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<TaskResponse>> UpdateStatus(string id, UpdateStatusRequest request, CancellationToken ct)
         {
-            var task = await service.UpdateStatusAsync(UserId, id, request.Status!.Value, ct);
-            return task is null ? NotFound() : Ok(task);
+            return ToActionResult(await service.UpdateStatusAsync(UserId, id, request.Status!.Value, ct));
         }
 
         [HttpGet("cursor")]
@@ -75,6 +79,24 @@ namespace TaskTracker.Controllers
             }
 
             return Ok(result);
+        }
+
+        private ActionResult<TaskResponse> ToActionResult(TaskUpdateResult result)
+        {
+            if (result.IsStatusLocked)
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Task status is locked.",
+                    detail: "Completed tasks can't be reopened.",
+                    extensions: new Dictionary<string, object?>
+                    {
+                        ["code"] = "task_status_locked",
+                        ["timestamp"] = DateTime.UtcNow
+                    });
+            }
+
+            return result.Task is null ? NotFound() : Ok(result.Task);
         }
     }
 }

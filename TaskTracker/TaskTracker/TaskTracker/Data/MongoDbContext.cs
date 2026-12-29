@@ -11,6 +11,7 @@ public class MongoDbContext
     private readonly IMongoDatabase _database;
 
     public IMongoCollection<TaskItem> Tasks { get; }
+    public IMongoCollection<UserProfile> Users { get; }
 
     public MongoDbContext(IOptions<MongoDbSettings> options)
     {
@@ -22,6 +23,7 @@ public class MongoDbContext
         var mongoClient = new MongoClient(settings.ConnectionString);
         _database = mongoClient.GetDatabase(settings.DatabaseName);
         Tasks = _database.GetCollection<TaskItem>(settings.TasksCollection);
+        Users = _database.GetCollection<UserProfile>(settings.UsersCollection);
     }
 
     public Task PingAsync(CancellationToken ct) =>

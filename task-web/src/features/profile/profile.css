@@ -1,0 +1,150 @@
+.avatar {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.avatar-large {
+  width: 88px;
+  height: 88px;
+  font-size: 2rem;
+}
+
+.avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-menu {
+  position: relative;
+  min-width: 0;
+}
+
+.user-menu-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.skeleton-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.skeleton-name {
+  width: 88px;
+  height: 14px;
+}
+
+.user-menu-trigger {
+  max-width: 100%;
+  padding: 3px 12px 3px 4px;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-strong);
+}
+
+.user-menu-trigger:hover {
+  background: var(--primary-soft);
+}
+
+.user-menu-name {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu-chevron {
+  flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+
+[aria-expanded='true'] > .user-menu-chevron {
+  transform: rotate(180deg);
+}
+
+/* Hidden with visibility, not display, so it can animate both ways and still can't be tabbed to. */
+.user-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(280px, calc(100vw - 32px));
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.97);
+  transform-origin: top right;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    visibility 180ms;
+}
+
+.user-menu-panel-open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+.user-menu-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 8px 8px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.user-menu-summary > div {
+  min-width: 0;
+}
+
+.user-menu-full-name {
+  color: var(--text-strong);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.user-menu-email {
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.user-menu-item {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 8px 12px;
+  background: none;
+  color: var(--text-strong);
+  font-weight: 500;
+}
+
+.user-menu-item:hover {
+  background: var(--primary-soft);
+}
+
+.profile-summary {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
