@@ -1,0 +1,210 @@
+using MongoDB.Bson;
+using MongoDB.Driver;
+using System.Text;
+using TaskTracker.Data;
+using TaskTracker.DTOs.Request;
+using TaskTracker.DTOs.Response;
+using TaskTracker.Models;
+
+namespace TaskTracker.Services
+{
+    public class TaskService(MongoDbContext context)
+    {
+        public async Task<TaskResponse> CreateAsync(string userId, CreateTaskRequest request, CancellationToken cancellationToken)
+        {
+            var now = DateTime.UtcNow;
+
+            var task = new TaskItem
+            {
+                OwnerId = userId,
+                Description = request.Description.Trim(),
+                Status = TaskState.Todo,
+                CreatedAt = now,
+                UpdatedAt = now
+            };
+
+            await context.Tasks.InsertOneAsync(task, cancellationToken: cancellationToken);
+
+            return TaskResponse.From(task);
+        }
+
+        public async Task<List<TaskResponse>?> GetAllAsync(string userId, string? status, CancellationToken cancellationToken)
+        {
+            var f = Builders<TaskItem>.Filter;
+
+            FilterDefinition<TaskItem>? statusFilter = status?.ToLowerInvariant() switch
+            {
+                null => f.Empty,
+                "todo" => f.Eq(t => t.Status, TaskState.Todo),
+                "in-progress" => f.Eq(t => t.Status, TaskState.InProgress),
+                "done" => f.Eq(t => t.Status, TaskState.Done),
+                "not-done" => f.Ne(t => t.Status, TaskState.Done),
+                _ => null
+            };
+
+            if (statusFilter is null)
+            {
+                return null;
+            }
+
+            var filter = f.Eq(t => t.OwnerId, userId) & statusFilter;
+
+            var tasks = await context.Tasks.Find(filter).SortBy(t => t.CreatedAt).ToListAsync(cancellationToken);
+            return tasks.Select(TaskResponse.From).ToList();
+        }
+
+        public async Task<TaskResponse?> GetByIdAsync(string userId, string id, CancellationToken cancellationToken)
+        {
+            if (!ObjectId.TryParse(id, out _))
+            {
+                return null;
+            }
+
+            var task = await context.Tasks.Find(Owned(userId, id)).FirstOrDefaultAsync(cancellationToken);
+            return task is null ? null : TaskResponse.From(task);
+        }
+
+        public async Task<TaskResponse?> UpdateAsync(string userId, string id, UpdateTaskRequest request, CancellationToken cancellationToken)
+        {
+            var update = Builders<TaskItem>.Update
+                .Set(t => t.Description, request.Description.Trim())
+                .Set(t => t.UpdatedAt, DateTime.UtcNow);
+
+            return await FindAndUpdateAsync(userId, id, update, cancellationToken);
+        }
+
+        public async Task<TaskResponse?> UpdateStatusAsync(string userId, string id, TaskState status, CancellationToken cancellationToken)
+        {
+            var update = Builders<TaskItem>.Update
+                .Set(t => t.Status, status)
+                .Set(t => t.UpdatedAt, DateTime.UtcNow);
+
+            return await FindAndUpdateAsync(userId, id, update, cancellationToken);
+        }
+
+        public async Task<bool> DeleteAsync(string userId, string id, CancellationToken cancellationToken)
+        {
+            if (!ObjectId.TryParse(id, out _))
+            {
+                return false;
+            }
+
+            var result = await context.Tasks.DeleteOneAsync(Owned(userId, id), cancellationToken);
+            return result.DeletedCount > 0;
+        }
+
+        public async Task<CursorPaginatedResponse<TaskResponse>?> GetAllByCursorAsync(
+            string userId,
+            string? cursor,
+            int pageSize,
+            CancellationToken cancellationToken)
+        {
+            var filters = Builders<TaskItem>.Filter;
+            var filter = filters.Eq(t => t.OwnerId, userId);
+
+            if (!string.IsNullOrWhiteSpace(cursor))
+            {
+                var position = DecodeCursor(cursor);
+                if (position is null)
+                {
+                    return null;
+                }
+
+                var (createdAt, id) = position.Value;
+                filter &= filters.Or(
+                    filters.Gt(t => t.CreatedAt, createdAt),
+                    filters.And(
+                        filters.Eq(t => t.CreatedAt, createdAt),
+                        filters.Gt("_id", id)));
+            }
+
+            var tasks = await context.Tasks.Find(filter)
+                .SortBy(t => t.CreatedAt)
+                .ThenBy(t => t.Id)
+                .Limit(pageSize + 1)
+                .ToListAsync(cancellationToken);
+
+            var hasNextPage = tasks.Count > pageSize;
+            var pageTasks = tasks.Take(pageSize).ToList();
+            string? nextCursor = null;
+
+            if (hasNextPage && pageTasks.Count > 0)
+            {
+                var lastTask = pageTasks[^1];
+                nextCursor = EncodeCursor(lastTask.CreatedAt, lastTask.Id);
+            }
+
+            return new CursorPaginatedResponse<TaskResponse>(
+                PageSize: pageSize,
+                HasNextPage: hasNextPage,
+                NextCursor: nextCursor,
+                Items: pageTasks.Select(TaskResponse.From).ToList());
+        }
+
+        // Matches a task only if it belongs to this user
+        private static FilterDefinition<TaskItem> Owned(string userId, string id) =>
+            Builders<TaskItem>.Filter.Where(t => t.Id == id && t.OwnerId == userId);
+
+        private async Task<TaskResponse?> FindAndUpdateAsync(
+            string userId,
+            string id,
+            UpdateDefinition<TaskItem> update,
+            CancellationToken cancellationToken)
+        {
+            if (!ObjectId.TryParse(id, out _))
+            {
+                return null;
+            }
+
+            var options = new FindOneAndUpdateOptions<TaskItem>
+            {
+                ReturnDocument = ReturnDocument.After
+            };
+
+            var task = await context.Tasks.FindOneAndUpdateAsync<TaskItem>(
+                Owned(userId, id), update, options, cancellationToken);
+
+            return task is null ? null : TaskResponse.From(task);
+        }
+
+        private static string EncodeCursor(DateTime createdAt, string? id)
+        {
+            if (!ObjectId.TryParse(id, out _))
+            {
+                throw new InvalidOperationException("Task cursor could not be created because the task ID is invalid.");
+            }
+
+            var payload = $"{createdAt.ToUniversalTime().Ticks}|{id}";
+            return Convert.ToBase64String(Encoding.UTF8.GetBytes(payload))
+                .TrimEnd('=')
+                .Replace('+', '-')
+                .Replace('/', '_');
+        }
+
+        private static (DateTime CreatedAt, ObjectId Id)? DecodeCursor(string cursor)
+        {
+            try
+            {
+                var base64 = cursor.Replace('-', '+').Replace('_', '/');
+                base64 = base64.PadRight(base64.Length + ((4 - base64.Length % 4) % 4), '=');
+                var payload = Encoding.UTF8.GetString(Convert.FromBase64String(base64));
+                var parts = payload.Split('|', 2);
+
+                if (parts.Length != 2 ||
+                    !long.TryParse(parts[0], out var ticks) ||
+                    ticks < DateTime.MinValue.Ticks ||
+                    ticks > DateTime.MaxValue.Ticks ||
+                    !ObjectId.TryParse(parts[1], out var id))
+                {
+                    return null;
+                }
+
+                return (new DateTime(ticks, DateTimeKind.Utc), id);
+            }
+            catch (FormatException)
+            {
+                return null;
+            }
+        }
+    }
+}
