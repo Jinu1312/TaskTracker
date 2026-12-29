@@ -11,3 +11,6 @@
 .claude/workflows/aiflow-*.js
 .claude/settings.local.json
 .claude/agent-memory-local/
+
+**/bin/
+**/obj/
