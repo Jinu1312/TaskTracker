@@ -1,0 +1,5 @@
+main { max-width: 500px; margin: 2rem auto; padding: 0 1rem; }
+form { display: flex; gap: 8px; }
+input { flex: 1; padding: 8px; }
+ul { list-style: none; padding: 0; }
+.task { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; }  

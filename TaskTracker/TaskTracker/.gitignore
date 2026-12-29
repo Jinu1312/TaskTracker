@@ -1,5 +1,17 @@
+# aiflow
+.aiflow/resolved/
+.aiflow/node_modules/
+.codegraph/
+.claude/rules/aiflow/
+.claude/skills/aiflow-*/
+.claude/agents/aiflow-*.md
+.claude/skills/project-*/
+.claude/agents/project-*.md
+.claude/output-styles/aiflow*.md
+.claude/workflows/aiflow-*.js
+.claude/settings.local.json
+.claude/agent-memory-local/
+
 [Bb]in/
 [Oo]bj/
 .vs/
-*.user
-*.suo
