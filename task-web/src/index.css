@@ -25,6 +25,11 @@
   --done-text: #0b6b43;
   --done-soft: #dcf6e8;
 
+  --priority-low-text: #0e6674;
+  --priority-low-soft: #dcf3f7;
+  --priority-medium-text: #8a4b00;
+  --priority-medium-soft: #fdf0d2;
+
   --shadow-sm: 0 1px 2px rgb(16 24 40 / 8%);
   --shadow-md: 0 2px 4px rgb(16 24 40 / 4%), 0 12px 28px rgb(16 24 40 / 8%);
 
@@ -60,6 +65,11 @@
     --in-progress-soft: #1c3157;
     --done-text: #7fe0b0;
     --done-soft: #173a2d;
+
+    --priority-low-text: #8bdcea;
+    --priority-low-soft: #16363f;
+    --priority-medium-text: #f8cd7a;
+    --priority-medium-soft: #3f2f14;
 
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
     --shadow-md: 0 2px 4px rgb(0 0 0 / 20%), 0 12px 28px rgb(0 0 0 / 35%);

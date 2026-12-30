@@ -37,10 +37,25 @@
   font-size: 1.25rem;
 }
 
+.task-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
 .task-filter {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
+}
+
+.task-filter input {
+  width: 20px;
+  min-height: 20px;
+  margin: 0;
+  accent-color: var(--primary);
 }
 
 .task {
@@ -110,7 +125,22 @@ li.task:hover {
   grid-column: 1 / -1;
 }
 
-.status-badge {
+.task-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-due-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+
+.status-badge,
+.task-badge {
   display: inline-flex;
   align-items: center;
   justify-self: start;
@@ -135,6 +165,27 @@ li.task:hover {
 .status-badge-done {
   background: var(--done-soft);
   color: var(--done-text);
+}
+
+.priority-badge-low {
+  background: var(--priority-low-soft);
+  color: var(--priority-low-text);
+}
+
+.priority-badge-medium {
+  background: var(--priority-medium-soft);
+  color: var(--priority-medium-text);
+}
+
+.priority-badge-high {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+/* Filled, so it stands apart from the high priority badge beside it. */
+.overdue-badge {
+  background: var(--danger-text);
+  color: var(--surface);
 }
 
 .status-field-todo > svg {

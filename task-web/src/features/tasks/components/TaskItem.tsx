@@ -1,8 +1,10 @@
-import { Lock, Pencil, Trash2 } from 'lucide-react'
+import { Calendar, CircleAlert, Lock, Pencil, Trash2 } from 'lucide-react'
 import { useRef, useState, type CSSProperties } from 'react'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import type { Task, TaskStatus } from '../types'
 import { CONFIRM_DONE, STATUS_LOCKED, TASK_STATUS_OPTIONS } from '../utility/constants/task-status.constants'
+import { formatDueDate, isOverdue } from '../utility/due-date'
+import { PriorityBadge } from './PriorityBadge'
 import { StatusBadge } from './StatusBadge'
 
 const LAST_STAGGERED_CARD = 8
@@ -48,7 +50,22 @@ export function TaskItem({ task, index, onStatusChange, onEdit, onDelete }: Prop
     >
       <div className="task-main">
         <p className="task-description">{task.description}</p>
-        <StatusBadge status={task.status} />
+        <div className="task-badges">
+          <StatusBadge status={task.status} />
+          <PriorityBadge priority={task.priority} />
+          {task.dueDate && (
+            <span className="task-due-date">
+              <Calendar size={16} />
+              Due <time dateTime={task.dueDate}>{formatDueDate(task.dueDate)}</time>
+            </span>
+          )}
+          {isOverdue(task) && (
+            <span className="task-badge overdue-badge">
+              <CircleAlert size={16} />
+              Overdue
+            </span>
+          )}
+        </div>
       </div>
       <div className="task-actions">
         <select
