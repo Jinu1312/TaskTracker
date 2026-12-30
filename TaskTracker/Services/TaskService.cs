@@ -4,6 +4,7 @@ using System.Text;
 using TaskTracker.Data;
 using TaskTracker.DTOs.Request;
 using TaskTracker.DTOs.Response;
+using TaskTracker.Enums;
 using TaskTracker.Models;
 
 namespace TaskTracker.Services
@@ -20,7 +21,9 @@ namespace TaskTracker.Services
                 Description = request.Description.Trim(),
                 Status = request.Status,
                 CreatedAt = now,
-                UpdatedAt = now
+                UpdatedAt = now,
+                Priority = request.Priority,
+                DueDate = request.DueDate?.ToUniversalTime(),
             };
 
             await context.Tasks.InsertOneAsync(task, cancellationToken: cancellationToken);
@@ -28,7 +31,7 @@ namespace TaskTracker.Services
             return TaskResponse.From(task);
         }
 
-        public async Task<List<TaskResponse>?> GetAllAsync(string userId, string? status, CancellationToken cancellationToken)
+        public async Task<List<TaskResponse>?> GetAllAsync(string userId, string? status, TaskPriority? priority, bool overdue, CancellationToken cancellationToken)
         {
             var f = Builders<TaskItem>.Filter;
 
@@ -49,6 +52,9 @@ namespace TaskTracker.Services
 
             var filter = f.Eq(t => t.OwnerId, userId) & statusFilter;
 
+            if (priority is not null) filter &= f.Eq(t => t.Priority, priority.Value);
+            if (overdue) filter &= f.Lt(t => t.DueDate, DateTime.UtcNow) & f.Ne(t => t.Status, TaskState.Done);
+
             var tasks = await context.Tasks.Find(filter).SortBy(t => t.CreatedAt).ToListAsync(cancellationToken);
             return tasks.Select(TaskResponse.From).ToList();
         }
@@ -68,6 +74,8 @@ namespace TaskTracker.Services
         {
             var update = Builders<TaskItem>.Update
                 .Set(t => t.Description, request.Description.Trim())
+                .Set(t => t.Priority, request.Priority)
+                .Set(t => t.DueDate, request.DueDate?.ToUniversalTime())
                 .Set(t => t.UpdatedAt, DateTime.UtcNow);
 
             if (request.Status is { } status)

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskTracker.DTOs.Request;
 using TaskTracker.DTOs.Response;
+using TaskTracker.Enums;
 using TaskTracker.Services;
 
 namespace TaskTracker.Controllers
@@ -21,9 +22,9 @@ namespace TaskTracker.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<TaskResponse>>> GetAll([FromQuery] string? status, CancellationToken cancellationToken)
+        public async Task<ActionResult<List<TaskResponse>>> GetAll([FromQuery] string? status, [FromQuery] TaskPriority? priority, [FromQuery] bool overdue, CancellationToken cancellationToken)
         {
-            var tasks = await service.GetAllAsync(UserId, status, cancellationToken);
+            var tasks = await service.GetAllAsync(UserId, status, priority, overdue, cancellationToken);
             return tasks is null
             ? BadRequest(new { message = "Use todo, in-progress, done or not-done." })
             : Ok(tasks);

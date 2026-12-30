@@ -1,4 +1,5 @@
 using TaskTracker.Models;
+using TaskTracker.Enums;
 
 namespace TaskTracker.DTOs.Response;
 

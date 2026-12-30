@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using TaskTracker.Enums;
 using TaskTracker.Models;
 
 namespace TaskTracker.DTOs.Request

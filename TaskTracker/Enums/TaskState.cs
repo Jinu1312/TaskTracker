@@ -1,4 +1,4 @@
-namespace TaskTracker.Models;
+namespace TaskTracker.Enums;
 
 public enum TaskState
 {

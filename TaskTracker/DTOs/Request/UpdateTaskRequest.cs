@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using TaskTracker.Enums;
 using TaskTracker.Models;
 
 namespace TaskTracker.DTOs.Request;
@@ -11,4 +12,7 @@ public class UpdateTaskRequest
 
     // Optional, so clients that only send a description leave the status as it is
     public TaskState? Status { get; set; }
+
+    public TaskPriority Priority { get; set; } = TaskPriority.Medium;
+    public DateTime? DueDate { get; set; }
 }
