@@ -1,0 +1,145 @@
+.stats {
+  display: grid;
+  gap: 12px;
+}
+
+.stats-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stats-card {
+  --accent: var(--todo-text);
+  --accent-soft: var(--todo-soft);
+
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-color: var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+}
+
+.stats-card:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+/* An inner ring, not only a tint, so the active card doesn't depend on seeing colour. */
+.stats-card[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-strong);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.stats-card-inProgress {
+  --accent: var(--in-progress-text);
+  --accent-soft: var(--in-progress-soft);
+}
+
+.stats-card-done {
+  --accent: var(--done-text);
+  --accent-soft: var(--done-soft);
+}
+
+.stats-card-overdue {
+  --accent: var(--danger-text);
+  --accent-soft: var(--danger-soft);
+}
+
+.stats-card-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.stats-card-text {
+  display: grid;
+  min-width: 0;
+}
+
+.stats-card-count {
+  color: var(--text-strong);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.stats-card-overdue .stats-card-count {
+  color: var(--danger-text);
+}
+
+.stats-card-skeleton {
+  height: 87px;
+  border-radius: 16px;
+}
+
+.stats-progress {
+  display: grid;
+  gap: 8px;
+  color: var(--text-strong);
+  font-weight: 500;
+}
+
+.stats-progress progress {
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+
+.stats-progress progress::-webkit-progress-bar {
+  background: var(--border);
+}
+
+/* Browsers drop a whole rule with a selector they don't know, so these can't be combined. */
+.stats-progress progress::-webkit-progress-value {
+  border-radius: var(--radius-pill);
+  background: var(--done-text);
+}
+
+.stats-progress progress::-moz-progress-bar {
+  border-radius: var(--radius-pill);
+  background: var(--done-text);
+}
+
+.stats-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 16px 20px;
+}
+
+.stats-error-title {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+@media (max-width: 719px) {
+  .stats-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stats-card {
+    padding: 12px;
+  }
+
+  .stats-card-skeleton {
+    height: 79px;
+  }
+}

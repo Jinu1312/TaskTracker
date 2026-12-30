@@ -233,5 +233,26 @@ namespace TaskTracker.Services
                 return null;
             }
         }
+
+        public async Task<TaskStatsResponse> GetStatsAsync(string userId, CancellationToken ct)
+        {
+            var f = Builders<TaskItem>.Filter;
+            var mine = f.Eq(t => t.OwnerId, userId);
+
+            // MongoDB groups and counts, so the tasks aren't loaded into your app
+            var groups = await context.Tasks.Aggregate()
+                .Match(mine)
+                .Group(t => t.Status, g => new { Status = g.Key, Count = g.Count() })
+                .ToListAsync(ct);
+
+            long CountOf(TaskState status) => groups.FirstOrDefault(g => g.Status == status)?.Count ?? 0;
+
+            var overdue = await context.Tasks.CountDocumentsAsync(
+                mine & f.Lt(t => t.DueDate, DateTime.UtcNow) & f.Ne(t => t.Status, TaskState.Done),
+                cancellationToken: ct);
+
+            return new TaskStatsResponse(
+                CountOf(TaskState.Todo), CountOf(TaskState.InProgress), CountOf(TaskState.Done), overdue);
+        }
     }
 }

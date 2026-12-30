@@ -12,3 +12,11 @@ export interface Task {
 }
 
 export type TaskInput = Pick<Task, 'description' | 'status' | 'priority' | 'dueDate'>
+
+/** An overdue task is also counted in todo or inProgress, so never add overdue to the others. */
+export interface TaskStats {
+    todo: number,
+    inProgress: number,
+    done: number,
+    overdue: number,
+}

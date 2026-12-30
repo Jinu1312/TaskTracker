@@ -99,5 +99,9 @@ namespace TaskTracker.Controllers
 
             return result.Task is null ? NotFound() : Ok(result.Task);
         }
+
+        [HttpGet("stats")]
+        public async Task<ActionResult<TaskStatsResponse>> GetStats(CancellationToken ct) =>
+    Ok(await service.GetStatsAsync(UserId, ct));
     }
 }
