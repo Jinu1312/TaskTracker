@@ -3,6 +3,17 @@ import { useAuth0 } from '@auth0/auth0-react'
 
 const UNREACHABLE = "Can't reach the server. Check your connection and try again."
 
+export class ApiError extends Error {
+  /** The HTTP status, or null when the server couldn't be reached. */
+  readonly status: number | null
+
+  constructor(message: string, status: number | null, options?: ErrorOptions) {
+    super(message, options)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
 async function errorMessage(response: Response) {
   const fallback = `Request failed (${response.status})`
   try {
@@ -27,11 +38,11 @@ export function useApi() {
           ...(body ? { 'Content-Type': 'application/json' } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,
-      }).catch(() => {
-        throw new Error(UNREACHABLE)
+      }).catch((cause: unknown) => {
+        throw new ApiError(UNREACHABLE, null, { cause })
       })
 
-      if (!response.ok) throw new Error(await errorMessage(response))
+      if (!response.ok) throw new ApiError(await errorMessage(response), response.status)
 
       const text = await response.text()
       return (text ? JSON.parse(text) : undefined) as T

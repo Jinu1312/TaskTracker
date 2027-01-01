@@ -1,6 +1,7 @@
 using MongoDB.Bson;
 using MongoDB.Driver;
 using System.Text;
+using System.Text.RegularExpressions;
 using TaskTracker.Data;
 using TaskTracker.DTOs.Request;
 using TaskTracker.DTOs.Response;
@@ -9,7 +10,7 @@ using TaskTracker.Models;
 
 namespace TaskTracker.Services
 {
-    public class TaskService(MongoDbContext context)
+    public class TaskService(MongoDbContext context, ActivityService activity)
     {
         public async Task<TaskResponse> CreateAsync(string userId, CreateTaskRequest request, CancellationToken cancellationToken)
         {
@@ -27,6 +28,9 @@ namespace TaskTracker.Services
             };
 
             await context.Tasks.InsertOneAsync(task, cancellationToken: cancellationToken);
+
+            // Log the creation of the task in the activity collection
+            await activity.LogAsync(userId, task.Id!, "created", task.Description, cancellationToken);
 
             return TaskResponse.From(task);
         }
@@ -92,7 +96,10 @@ namespace TaskTracker.Services
                 .Set(t => t.Status, status)
                 .Set(t => t.UpdatedAt, DateTime.UtcNow);
 
-            return await FindAndUpdateAsync(userId, id, update, status, cancellationToken);
+            var task = await FindAndUpdateAsync(userId, id, update, status, cancellationToken);
+            if (task is not null)
+                await activity.LogAsync(userId, id, "status changed", status.ToString(), cancellationToken);
+            return task;
         }
 
         public async Task<bool> DeleteAsync(string userId, string id, CancellationToken cancellationToken)
@@ -253,6 +260,24 @@ namespace TaskTracker.Services
 
             return new TaskStatsResponse(
                 CountOf(TaskState.Todo), CountOf(TaskState.InProgress), CountOf(TaskState.Done), overdue);
+        }
+
+        public async Task<List<TaskResponse>> SearchAsync(string userId, string term, CancellationToken ct)
+        {
+            var f = Builders<TaskItem>.Filter;
+
+            // Escape, so characters like . or * are treated as plain text
+            var pattern = Regex.Escape(term.Trim());
+
+            var filter = f.Eq(t => t.OwnerId, userId)
+                & f.Regex(t => t.Description, new BsonRegularExpression(pattern, "i"));
+
+            var tasks = await context.Tasks.Find(filter)
+                .SortByDescending(t => t.CreatedAt)
+                .Limit(50)
+                .ToListAsync(ct);
+
+            return tasks.Select(TaskResponse.From).ToList();
         }
     }
 }

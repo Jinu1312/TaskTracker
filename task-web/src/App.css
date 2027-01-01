@@ -39,3 +39,46 @@ main {
   font-weight: 700;
   white-space: nowrap;
 }
+
+.topbar-nav {
+  display: flex;
+  gap: 4px;
+}
+
+.topbar-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.topbar-nav a:hover {
+  background: var(--primary-soft);
+}
+
+.topbar-nav a[aria-current='page'] {
+  color: var(--primary-text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+/* Focused only by code after a page change, never by the Tab key. */
+.page-content:focus {
+  outline: none;
+}
+
+@media (max-width: 599px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+  }
+
+  .topbar-nav {
+    order: 1;
+    width: 100%;
+  }
+}

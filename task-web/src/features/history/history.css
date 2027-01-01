@@ -1,0 +1,145 @@
+.history-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 760px;
+}
+
+.history-heading {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.history-task {
+  color: var(--text-strong);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+.history-card {
+  padding: 24px 20px;
+}
+
+.history-note {
+  font-size: 0.875rem;
+}
+
+.history-message {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 48px 20px;
+  text-align: center;
+}
+
+.history-message :is(h1, h2) {
+  font-size: 1.25rem;
+}
+
+.history-skeleton {
+  display: grid;
+  gap: 20px;
+  padding: 24px 20px;
+}
+
+.history-skeleton .skeleton {
+  height: 20px;
+}
+
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-entry {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 0 0 24px 28px;
+}
+
+.timeline-entry:last-child {
+  padding-bottom: 0;
+}
+
+.timeline-entry::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.timeline-entry:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 24px;
+  bottom: 0;
+  left: 5px;
+  width: 2px;
+  background: var(--border);
+}
+
+.timeline-title {
+  color: var(--text-strong);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.timeline-details {
+  overflow-wrap: anywhere;
+}
+
+.timeline-details strong {
+  color: var(--text-strong);
+}
+
+.timeline-meta {
+  font-size: 0.875rem;
+}
+
+.history-tasks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-task-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  color: var(--text-strong);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.history-task-link:hover {
+  background: var(--primary-soft);
+}
+
+.history-task-link > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -12,6 +12,7 @@ public class MongoDbContext
 
     public IMongoCollection<TaskItem> Tasks { get; }
     public IMongoCollection<UserProfile> Users { get; }
+    public IMongoCollection<TaskActivity> Activities { get; }
 
     public MongoDbContext(IOptions<MongoDbSettings> options)
     {
@@ -24,6 +25,10 @@ public class MongoDbContext
         _database = mongoClient.GetDatabase(settings.DatabaseName);
         Tasks = _database.GetCollection<TaskItem>(settings.TasksCollection);
         Users = _database.GetCollection<UserProfile>(settings.UsersCollection);
+        Tasks.Indexes.CreateOne(new CreateIndexModel<TaskItem>(
+    Builders<TaskItem>.IndexKeys.Ascending(t => t.OwnerId).Ascending(t => t.CreatedAt)));
+    Activities = _database.GetCollection<TaskActivity>(settings.ActivitiesCollection);
+
     }
 
     public Task PingAsync(CancellationToken ct) =>

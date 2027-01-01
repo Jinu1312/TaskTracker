@@ -7,6 +7,9 @@ import {
   OVERDUE_FILTER_LABEL,
   PRIORITY_FILTER_LABEL,
   PRIORITY_FILTER_OPTIONS,
+  SEARCH_LIMIT_REACHED,
+  SEARCH_RESULT_LIMIT,
+  searchActiveMessage,
   TASK_FILTER_LABEL,
   TASK_FILTER_OPTIONS,
   type TaskFilters,
@@ -17,7 +20,10 @@ import { TaskSkeletons } from './TaskSkeletons'
 interface Props {
   tasks: Task[]
   filters: TaskFilters
+  /** Empty when no search is active. A search replaces the filters, so they are disabled meanwhile. */
+  searchTerm: string
   onFiltersChange: (changed: Partial<TaskFilters>) => void
+  showHistoryLinks: boolean
   loading: boolean
   loadError: string
   onRetry: () => void
@@ -29,7 +35,9 @@ interface Props {
 export function TaskList({
   tasks,
   filters,
+  searchTerm,
   onFiltersChange,
+  showHistoryLinks,
   loading,
   loadError,
   onRetry,
@@ -37,7 +45,9 @@ export function TaskList({
   onEdit,
   onDelete,
 }: Props) {
-  const isFiltered = filters.status !== 'all' || filters.priority !== 'all' || filters.overdueOnly
+  const isSearching = searchTerm !== ''
+  const isFiltered =
+    isSearching || filters.status !== 'all' || filters.priority !== 'all' || filters.overdueOnly
 
   return (
     <section className="task-section" aria-labelledby="task-list-title">
@@ -49,6 +59,7 @@ export function TaskList({
             {TASK_FILTER_LABEL}
             <select
               value={filters.status}
+              disabled={isSearching}
               onChange={(event) => onFiltersChange({ status: event.target.value as TaskFilters['status'] })}
             >
               {TASK_FILTER_OPTIONS.map((option) => (
@@ -62,6 +73,7 @@ export function TaskList({
             {PRIORITY_FILTER_LABEL}
             <select
               value={filters.priority}
+              disabled={isSearching}
               onChange={(event) => onFiltersChange({ priority: event.target.value as TaskFilters['priority'] })}
             >
               {PRIORITY_FILTER_OPTIONS.map((option) => (
@@ -75,11 +87,20 @@ export function TaskList({
             <input
               type="checkbox"
               checked={filters.overdueOnly}
+              disabled={isSearching}
               onChange={(event) => onFiltersChange({ overdueOnly: event.target.checked })}
             />
             {OVERDUE_FILTER_LABEL}
           </label>
         </div>
+      </div>
+
+      {/* Always in the page, so screen readers announce the text when it changes. */}
+      <div className="task-search-note" role="status">
+        {isSearching && <p>{searchActiveMessage(searchTerm)}</p>}
+        {isSearching && !loading && !loadError && tasks.length >= SEARCH_RESULT_LIMIT && (
+          <p>{SEARCH_LIMIT_REACHED}</p>
+        )}
       </div>
 
       {loading && <TaskSkeletons />}
@@ -110,6 +131,7 @@ export function TaskList({
               key={task.id}
               task={task}
               index={index}
+              showHistoryLink={showHistoryLinks}
               onStatusChange={onStatusChange}
               onEdit={onEdit}
               onDelete={onDelete}

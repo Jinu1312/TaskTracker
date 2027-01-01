@@ -8,4 +8,5 @@ public class MongoDbSettings
 
     // Defaulted, so deployments configured before profiles existed still start
     public string UsersCollection { get; set; } = "users";
+    public string ActivitiesCollection { get; internal set; } = "activities";
 }

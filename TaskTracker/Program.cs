@@ -17,6 +17,7 @@ builder.Services.AddSingleton<MongoDbContext>();
 
 builder.Services.AddScoped<TaskService>();
 builder.Services.AddScoped<ProfileService>();
+builder.Services.AddScoped<ActivityService>();
 
 #endregion
 

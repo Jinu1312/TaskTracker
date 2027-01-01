@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskTracker.DTOs.Request;
@@ -103,5 +104,12 @@ namespace TaskTracker.Controllers
         [HttpGet("stats")]
         public async Task<ActionResult<TaskStatsResponse>> GetStats(CancellationToken ct) =>
     Ok(await service.GetStatsAsync(UserId, ct));
+
+
+        [HttpGet("search")]
+        public async Task<ActionResult<List<TaskResponse>>> Search(
+        [FromQuery, Required, StringLength(100)] string q,
+        CancellationToken ct) =>
+        Ok(await service.SearchAsync(UserId, q, ct));
     }
 }

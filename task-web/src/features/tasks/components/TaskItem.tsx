@@ -1,6 +1,8 @@
 import { Calendar, CircleAlert, Lock, Pencil, Trash2 } from 'lucide-react'
 import { useRef, useState, type CSSProperties } from 'react'
+import { HistoryIcon } from '../../../assets/icons'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
+import { taskHistoryLink } from '../../../lib/useRoute'
 import type { Task, TaskStatus } from '../types'
 import { CONFIRM_DONE, STATUS_LOCKED, TASK_STATUS_OPTIONS } from '../utility/constants/task-status.constants'
 import { formatDueDate, isOverdue } from '../utility/due-date'
@@ -12,12 +14,13 @@ const LAST_STAGGERED_CARD = 8
 interface Props {
   task: Task
   index: number
+  showHistoryLink: boolean
   onStatusChange: (id: string, status: TaskStatus) => Promise<void>
   onEdit: (task: Task) => void
   onDelete: (id: string) => Promise<void>
 }
 
-export function TaskItem({ task, index, onStatusChange, onEdit, onDelete }: Props) {
+export function TaskItem({ task, index, showHistoryLink, onStatusChange, onEdit, onDelete }: Props) {
   const [confirmingDone, setConfirmingDone] = useState(false)
   const [busy, setBusy] = useState(false)
   const requestRunning = useRef(false)
@@ -81,6 +84,16 @@ export function TaskItem({ task, index, onStatusChange, onEdit, onDelete }: Prop
             </option>
           ))}
         </select>
+        {showHistoryLink && (
+          <a
+            className="button-icon task-history-link"
+            href={taskHistoryLink(task.id)}
+            aria-label={`View history of ${task.description}`}
+            title="View history"
+          >
+            <HistoryIcon />
+          </a>
+        )}
         <button className="button-icon" aria-label={`Edit ${task.description}`} onClick={() => onEdit(task)}>
           <Pencil size={18} />
         </button>
